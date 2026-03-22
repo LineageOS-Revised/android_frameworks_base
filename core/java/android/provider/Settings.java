@@ -6997,6 +6997,11 @@ public final class Settings {
          * What size to show for network traffic indicator in statusbar
          * @hide
          */
+        public static final String HIDE_STATUS_BAR_IN_SCREENSHOT = "hide_status_bar_in_screenshot";
+
+        /**
+         * @hide
+         */
         @Readable
         public static final String NETWORK_TRAFFIC_FONT_SIZE = "network_traffic_font_size";
 
