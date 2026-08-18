@@ -6994,12 +6994,17 @@ public final class Settings {
         public static final String NETWORK_TRAFFIC_ARROW = "network_traffic_arrow";
 
         /**
-         * What size to show for network traffic indicator in statusbar
+         * @hide
+         */
+        public static final String SCREENSHOT_CLIPBOARD_ONLY = "screenshot_clipboard_only";
+
+        /**
          * @hide
          */
         public static final String HIDE_STATUS_BAR_IN_SCREENSHOT = "hide_status_bar_in_screenshot";
 
         /**
+         * What size to show for network traffic indicator in statusbar
          * @hide
          */
         @Readable

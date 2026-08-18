@@ -172,4 +172,7 @@
     <string name="accessibility_quick_settings_cpu_info_off">CPU info overlay off.</string>
     <string name="accessibility_quick_settings_cpu_info_on">CPU info overlay on.</string>
     <string name="cpu_info_overlay_text">CPU <xliff:g id="load" example="24%">%1$s</xliff:g> <xliff:g id="freq" example="2.40GHz">%2$s</xliff:g> <xliff:g id="temp" example="43°C">%3$s</xliff:g></string>
+
+    <!-- Label for UI element which writes a clipboard-only screenshot to storage [CHAR LIMIT=30] -->
+    <string name="screenshot_save_to_storage_label">Save to storage</string>
 </resources>
