@@ -166,4 +166,10 @@
     <string name="accessibility_quick_settings_fps_info_on">FPS info overlay on.</string>
     <string name="fps_info_overlay_text">FPS: <xliff:g id="fps" example="120.0">%1$s</xliff:g></string>
     <string name="fps_info_overlay_unavailable">FPS: --</string>
+
+    <!-- CPU info QS tile -->
+    <string name="quick_settings_cpu_info_label">CPU info</string>
+    <string name="accessibility_quick_settings_cpu_info_off">CPU info overlay off.</string>
+    <string name="accessibility_quick_settings_cpu_info_on">CPU info overlay on.</string>
+    <string name="cpu_info_overlay_text">CPU <xliff:g id="load" example="24%">%1$s</xliff:g> <xliff:g id="freq" example="2.40GHz">%2$s</xliff:g> <xliff:g id="temp" example="43°C">%3$s</xliff:g></string>
 </resources>

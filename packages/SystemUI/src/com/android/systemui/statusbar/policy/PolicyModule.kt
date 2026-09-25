@@ -32,6 +32,7 @@ import com.android.systemui.qs.tiles.AlarmTile
 import com.android.systemui.qs.tiles.AODTile
 import com.android.systemui.qs.tiles.CaffeineTile
 import com.android.systemui.qs.tiles.CameraToggleTile
+import com.android.systemui.qs.tiles.CpuInfoTile
 import com.android.systemui.qs.tiles.DcDimTile
 import com.android.systemui.qs.tiles.FlashlightTile
 import com.android.systemui.qs.tiles.FlashlightTileWithLevel
@@ -525,6 +526,21 @@ interface PolicyModule {
 
         @Provides
         @IntoMap
+        @StringKey(CpuInfoTile.TILE_SPEC)
+        fun provideCpuInfoTileConfig(uiEventLogger: QsEventLogger): QSTileConfig =
+            QSTileConfig(
+                tileSpec = TileSpec.create(CpuInfoTile.TILE_SPEC),
+                uiConfig =
+                    QSTileUIConfig.Resource(
+                        iconRes = R.drawable.ic_qs_cpu_info,
+                        labelRes = R.string.quick_settings_cpu_info_label,
+                    ),
+                instanceId = uiEventLogger.getNewInstanceId(),
+                category = TileCategory.UTILITIES,
+            )
+
+        @Provides
+        @IntoMap
         @StringKey(FpsInfoTile.TILE_SPEC)
         fun provideFpsInfoTileConfig(uiEventLogger: QsEventLogger): QSTileConfig =
             QSTileConfig(
@@ -652,6 +668,11 @@ interface PolicyModule {
     @IntoMap
     @StringKey(CaffeineTile.TILE_SPEC)
     fun bindCaffeineTile(caffeineTile: CaffeineTile): QSTileImpl<*>
+
+    @Binds
+    @IntoMap
+    @StringKey(CpuInfoTile.TILE_SPEC)
+    fun bindCpuInfoTile(tile: CpuInfoTile): QSTileImpl<*>
 
     @Binds
     @IntoMap
