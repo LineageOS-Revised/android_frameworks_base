@@ -35,6 +35,7 @@ import com.android.systemui.qs.tiles.CameraToggleTile
 import com.android.systemui.qs.tiles.DcDimTile
 import com.android.systemui.qs.tiles.FlashlightTile
 import com.android.systemui.qs.tiles.FlashlightTileWithLevel
+import com.android.systemui.qs.tiles.FpsInfoTile
 import com.android.systemui.qs.tiles.GamingModeTile
 import com.android.systemui.qs.tiles.HeadsUpTile
 import com.android.systemui.qs.tiles.LocationTile
@@ -524,6 +525,21 @@ interface PolicyModule {
 
         @Provides
         @IntoMap
+        @StringKey(FpsInfoTile.TILE_SPEC)
+        fun provideFpsInfoTileConfig(uiEventLogger: QsEventLogger): QSTileConfig =
+            QSTileConfig(
+                tileSpec = TileSpec.create(FpsInfoTile.TILE_SPEC),
+                uiConfig =
+                    QSTileUIConfig.Resource(
+                        iconRes = R.drawable.ic_qs_fps_info,
+                        labelRes = R.string.quick_settings_fps_info_label,
+                    ),
+                instanceId = uiEventLogger.getNewInstanceId(),
+                category = TileCategory.DISPLAY,
+            )
+
+        @Provides
+        @IntoMap
         @StringKey(GamingModeTile.TILE_SPEC)
         fun provideGamingTileConfig(uiEventLogger: QsEventLogger): QSTileConfig =
             QSTileConfig(
@@ -636,6 +652,11 @@ interface PolicyModule {
     @IntoMap
     @StringKey(CaffeineTile.TILE_SPEC)
     fun bindCaffeineTile(caffeineTile: CaffeineTile): QSTileImpl<*>
+
+    @Binds
+    @IntoMap
+    @StringKey(FpsInfoTile.TILE_SPEC)
+    fun bindFpsInfoTile(tile: FpsInfoTile): QSTileImpl<*>
 
     @Binds
     @IntoMap
