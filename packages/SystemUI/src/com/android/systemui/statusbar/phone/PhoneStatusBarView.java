@@ -381,6 +381,42 @@ public class PhoneStatusBarView extends FrameLayout {
         updateSafeInsets();
     }
 
+    private boolean mDynamicIslandActive = false;
+    private int mDynamicIslandWidth = 0;
+
+    public void setDynamicIslandActive(boolean active, int widthPx) {
+        if (mDynamicIslandActive != active || mDynamicIslandWidth != widthPx) {
+            mDynamicIslandActive = active;
+            mDynamicIslandWidth = widthPx;
+            updateCutoutLocation();
+            updateIconsScaleForDynamicIsland();
+            requestLayout();
+        }
+    }
+
+    private void updateIconsScaleForDynamicIsland() {
+        View startSide = findViewById(R.id.status_bar_start_side_container);
+        if (startSide != null && startSide.getScaleX() != 1.0f) {
+            startSide.setPivotX(0f);
+            startSide.setPivotY(startSide.getHeight() / 2f);
+            startSide.animate()
+                    .scaleX(1.0f)
+                    .scaleY(1.0f)
+                    .setDuration(200)
+                    .start();
+        }
+        View endSide = findViewById(R.id.status_bar_end_side_content);
+        if (endSide != null && endSide.getScaleX() != 1.0f) {
+            endSide.setPivotX(endSide.getWidth());
+            endSide.setPivotY(endSide.getHeight() / 2f);
+            endSide.animate()
+                    .scaleX(1.0f)
+                    .scaleY(1.0f)
+                    .setDuration(200)
+                    .start();
+        }
+    }
+
     private void updateCutoutLocation() {
         // Not all layouts have a cutout (e.g., Car)
         if (mCutoutSpace == null) {
@@ -395,7 +431,13 @@ public class PhoneStatusBarView extends FrameLayout {
             hasCornerCutout = true;
         }
 
-        if (mDisplayCutout == null || mDisplayCutout.isEmpty() || hasCornerCutout) {
+        int minWidth = 0;
+        if (mDynamicIslandActive) {
+            float density = getResources().getDisplayMetrics().density;
+            minWidth = mDynamicIslandWidth > 0 ? mDynamicIslandWidth : Math.round(110 * density);
+        }
+
+        if ((mDisplayCutout == null || mDisplayCutout.isEmpty() || hasCornerCutout) && !mDynamicIslandActive) {
             mCutoutSpace.setVisibility(View.GONE);
             return;
         }
@@ -403,12 +445,19 @@ public class PhoneStatusBarView extends FrameLayout {
         mCutoutSpace.setVisibility(View.VISIBLE);
         LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) mCutoutSpace.getLayoutParams();
 
-        Rect bounds = mDisplayCutout.getBoundingRectTop();
+        int cutoutWidth = 0;
+        int cutoutHeight = 0;
+        if (mDisplayCutout != null && !mDisplayCutout.isEmpty() && !hasCornerCutout) {
+            Rect bounds = mDisplayCutout.getBoundingRectTop();
+            bounds.left = bounds.left + mCutoutSideNudge;
+            bounds.right = bounds.right - mCutoutSideNudge;
+            cutoutWidth = bounds.width();
+            cutoutHeight = bounds.height();
+        }
 
-        bounds.left = bounds.left + mCutoutSideNudge;
-        bounds.right = bounds.right - mCutoutSideNudge;
-        lp.width = bounds.width();
-        lp.height = bounds.height();
+        lp.width = Math.max(cutoutWidth, minWidth);
+        lp.height = Math.max(cutoutHeight, ViewGroup.LayoutParams.MATCH_PARENT);
+        mCutoutSpace.setLayoutParams(lp);
     }
 
     private void updateSafeInsets() {
