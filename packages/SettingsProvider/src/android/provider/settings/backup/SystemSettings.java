@@ -219,7 +219,8 @@ public class SystemSettings {
                 Settings.System.DC_DIM_ENABLED,
                 Settings.System.SHADE_BLUR_RADIUS,
                 Settings.System.SHADE_SCRIM_ALPHA,
-                Settings.System.BATTERY_TEXT_ONLY
+                Settings.System.BATTERY_TEXT_ONLY,
+                Settings.System.PER_APP_REFRESH_RATE
         ));
         return settings.toArray(new String[0]);
     }
