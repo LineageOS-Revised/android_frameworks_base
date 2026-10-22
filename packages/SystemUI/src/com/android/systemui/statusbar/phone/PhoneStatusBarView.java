@@ -45,6 +45,7 @@ import com.android.systemui.plugins.DarkIconDispatcher;
 import com.android.systemui.plugins.DarkIconDispatcher.DarkReceiver;
 import com.android.systemui.res.R;
 import com.android.systemui.statusbar.gesture.StatusBarLongPressGestureDetector;
+import com.android.systemui.statusbar.layout.StatusBarContentInsetsProviderKt;
 import com.android.systemui.statusbar.phone.userswitcher.StatusBarUserSwitcherContainer;
 import com.android.systemui.statusbar.policy.Offset;
 import com.android.systemui.user.ui.binder.StatusBarUserChipViewBinder;
@@ -131,6 +132,8 @@ public class PhoneStatusBarView extends FrameLayout {
         mNetworkTraffic = findViewById(R.id.networkTraffic);
         mCutoutSpace = findViewById(R.id.cutout_space_view);
         mStatusBarContents = (ViewGroup) findViewById(R.id.status_bar_contents);
+        // Let negative user paddings draw into the privacy dot / corner area.
+        setClipToPadding(false);
 
         updateResources();
     }
@@ -339,10 +342,19 @@ public class PhoneStatusBarView extends FrameLayout {
         int statusBarPaddingStart = getResources().getDimensionPixelSize(
                 R.dimen.status_bar_padding_start);
 
-        mStatusBarContents.setPaddingRelative(
-                statusBarPaddingStart,
-                getResources().getDimensionPixelSize(R.dimen.status_bar_padding_top),
-                getResources().getDimensionPixelSize(R.dimen.status_bar_padding_end),
+        final int statusBarPaddingEnd = getResources().getDimensionPixelSize(
+                R.dimen.status_bar_padding_end);
+        final boolean isRtl = isLayoutRtl();
+        mStatusBarContents.setPadding(
+                StatusBarContentInsetsProviderKt.statusBarPaddingPx(mContext,
+                        StatusBarContentInsetsProviderKt.STATUS_BAR_PADDING_LEFT,
+                        isRtl ? statusBarPaddingEnd : statusBarPaddingStart),
+                StatusBarContentInsetsProviderKt.statusBarPaddingPx(mContext,
+                        StatusBarContentInsetsProviderKt.STATUS_BAR_PADDING_TOP,
+                        getResources().getDimensionPixelSize(R.dimen.status_bar_padding_top)),
+                StatusBarContentInsetsProviderKt.statusBarPaddingPx(mContext,
+                        StatusBarContentInsetsProviderKt.STATUS_BAR_PADDING_RIGHT,
+                        isRtl ? statusBarPaddingStart : statusBarPaddingEnd),
                 0);
 
         findViewById(R.id.notification_lights_out)
@@ -354,6 +366,13 @@ public class PhoneStatusBarView extends FrameLayout {
                 getResources().getDimensionPixelSize(R.dimen.status_bar_icons_padding_end),
                 getResources().getDimensionPixelSize(R.dimen.status_bar_icons_padding_bottom)
         );
+    }
+
+    /** Re-applies paddings after the status bar content insets changed. */
+    void onContentInsetsChanged() {
+        updatePaddings();
+        updateSafeInsets();
+        requestLayout();
     }
 
     private void updateLayoutForCutout() {
