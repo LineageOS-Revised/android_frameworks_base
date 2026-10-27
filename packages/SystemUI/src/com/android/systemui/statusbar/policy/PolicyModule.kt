@@ -45,6 +45,7 @@ import com.android.systemui.qs.tiles.ModesDndTile
 import com.android.systemui.qs.tiles.ModesTile
 import com.android.systemui.qs.tiles.PeakRefreshTile
 import com.android.systemui.qs.tiles.PowerShareTile
+import com.android.systemui.qs.tiles.SystemMonitorTile
 import com.android.systemui.qs.tiles.UiModeNightTile
 import com.android.systemui.qs.tiles.WorkModeTile
 import com.android.systemui.qs.tiles.base.domain.interactor.QSTileAvailabilityInteractor
@@ -556,6 +557,21 @@ interface PolicyModule {
 
         @Provides
         @IntoMap
+        @StringKey(SystemMonitorTile.TILE_SPEC)
+        fun provideSystemMonitorTileConfig(uiEventLogger: QsEventLogger): QSTileConfig =
+            QSTileConfig(
+                tileSpec = TileSpec.create(SystemMonitorTile.TILE_SPEC),
+                uiConfig =
+                    QSTileUIConfig.Resource(
+                        iconRes = R.drawable.ic_qs_system_monitor,
+                        labelRes = R.string.quick_settings_system_monitor_label,
+                    ),
+                instanceId = uiEventLogger.getNewInstanceId(),
+                category = TileCategory.UTILITIES,
+            )
+
+        @Provides
+        @IntoMap
         @StringKey(GamingModeTile.TILE_SPEC)
         fun provideGamingTileConfig(uiEventLogger: QsEventLogger): QSTileConfig =
             QSTileConfig(
@@ -678,6 +694,11 @@ interface PolicyModule {
     @IntoMap
     @StringKey(FpsInfoTile.TILE_SPEC)
     fun bindFpsInfoTile(tile: FpsInfoTile): QSTileImpl<*>
+
+    @Binds
+    @IntoMap
+    @StringKey(SystemMonitorTile.TILE_SPEC)
+    fun bindSystemMonitorTile(tile: SystemMonitorTile): QSTileImpl<*>
 
     @Binds
     @IntoMap
