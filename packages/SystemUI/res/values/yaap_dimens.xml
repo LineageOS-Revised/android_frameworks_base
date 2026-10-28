@@ -88,4 +88,7 @@
 
     <!-- Extra start padding for the shade header clock, keeps it clear of rounded corners -->
     <dimen name="shade_header_clock_padding_start">0dp</dimen>
+
+    <!-- Space kept between the dynamic island and the status bar icons on each side -->
+    <dimen name="status_bar_dynamic_island_side_margin">8dp</dimen>
 </resources>

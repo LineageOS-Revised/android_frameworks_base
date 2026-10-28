@@ -324,9 +324,7 @@ fun StatusBarRoot(
                             }
                             StatusBarDynamicIslandContainer(
                                 chips = statusBarViewModel.dynamicIslandChips,
-                                onIslandWidthChanged = { widthPx ->
-                                    phoneStatusBarView.setDynamicIslandActive(widthPx > 0, widthPx)
-                                },
+                                onIslandWidthChanged = phoneStatusBarView::setDynamicIslandWidth,
                             )
                         }
                     }
