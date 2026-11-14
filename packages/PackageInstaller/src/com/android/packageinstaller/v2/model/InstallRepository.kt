@@ -39,6 +39,7 @@ import android.content.pm.PackageInstaller.SessionInfo
 import android.content.pm.PackageInstaller.SessionParams
 import android.content.pm.PackageManager
 import android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+import android.content.pm.VersionedPackage
 import android.net.Uri
 import android.os.Build
 import android.os.ParcelFileDescriptor
@@ -1078,13 +1079,16 @@ class InstallRepository(private val context: Context) : EventResultPersister.Eve
             return
         }
         if (sessionId > 0) {
+            if (installInSandbox) {
+                moveToSandboxWhenFinished(sessionId)
+            }
             packageInstaller.setPermissionsResult(sessionId, true)
             if (localLogv) {
                 Log.i(LOG_TAG, "Install permission granted for session $sessionId")
             }
             // If it is triggered by PIA itself, show the installing dialog and wait for the
             // result from the receiver. Don't need to set the aborted.
-            if (wasUserConfirmationTriggeredByPia) {
+            if (wasUserConfirmationTriggeredByPia || installInSandbox) {
                 wasUserConfirmationTriggeredByPia = false
                 _installResult.value = InstallInstalling(appSnippet, isAppUpdating)
             } else {
@@ -1175,7 +1179,59 @@ class InstallRepository(private val context: Context) : EventResultPersister.Eve
      * the current user.
      */
     fun canInstallInSandbox(): Boolean {
-        return sessionId <= 0 && stagedSessionId > 0 && userManager?.isMainUser == true
+        return userManager?.isMainUser == true &&
+            if (sessionId > 0) !isAppUpdating else stagedSessionId > 0
+    }
+
+    @OptIn(DelicateCoroutinesApi::class)
+    private fun moveToSandboxWhenFinished(id: Int) {
+        packageInstaller.registerSessionCallback(object : PackageInstaller.SessionCallback() {
+            override fun onCreated(sessionId: Int) {}
+            override fun onBadgingChanged(sessionId: Int) {}
+            override fun onActiveChanged(sessionId: Int, active: Boolean) {}
+            override fun onProgressChanged(sessionId: Int, progress: Float) {}
+            override fun onFinished(sessionId: Int, success: Boolean) {
+                if (sessionId != id) return
+                packageInstaller.unregisterSessionCallback(this)
+                if (!success) {
+                    setStageBasedOnResult(
+                        PackageInstaller.STATUS_FAILURE,
+                        PackageManager.INSTALL_FAILED_INTERNAL_ERROR, null
+                    )
+                    return
+                }
+                GlobalScope.launch(Dispatchers.IO) {
+                    val moved = moveToSandbox(newPackageInfo!!.packageName)
+                    launch(Dispatchers.Main) {
+                        setStageBasedOnResult(
+                            if (moved) PackageInstaller.STATUS_SUCCESS
+                            else PackageInstaller.STATUS_FAILURE,
+                            if (moved) -1 else PackageManager.INSTALL_FAILED_INTERNAL_ERROR,
+                            null
+                        )
+                    }
+                }
+            }
+        })
+    }
+
+    private fun moveToSandbox(packageName: String): Boolean {
+        val sandboxUser = getSandboxUser() ?: createSandboxUser() ?: return false
+        return try {
+            context.createContextAsUser(sandboxUser, 0).packageManager
+                .installExistingPackage(packageName, PackageManager.INSTALL_REASON_USER)
+            packageInstaller.uninstall(
+                VersionedPackage(packageName, PackageManager.VERSION_CODE_HIGHEST), 0,
+                PendingIntent.getBroadcast(
+                    context, 0, Intent().setPackage(context.packageName),
+                    PendingIntent.FLAG_IMMUTABLE
+                ).intentSender
+            )
+            true
+        } catch (e: Exception) {
+            Log.e(LOG_TAG, "Failed to move $packageName to the sandbox profile", e)
+            false
+        }
     }
 
     private fun getSandboxUser(): UserHandle? {
