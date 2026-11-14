@@ -29,16 +29,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledIconToggleButton
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.IconButtonDefaults.IconButtonWidthOption
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
@@ -56,6 +58,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.center
@@ -107,7 +110,7 @@ fun DynamicIslandMediaPopup(
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         modifier =
-                            Modifier.fillMaxSize().drawWithContent {
+                            Modifier.fillMaxSize().blur(48.dp).drawWithContent {
                                 drawContent()
                                 drawRect(
                                     Brush.radialGradient(
@@ -123,43 +126,85 @@ fun DynamicIslandMediaPopup(
             }
             Column(
                 modifier = Modifier.fillMaxWidth().padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Row(
                         modifier =
                             Modifier.weight(1f)
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(RoundedCornerShape(20.dp))
                                 .clickable(enabled = model.openApp != null) {
                                     model.openApp?.invoke()
                                 },
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        model.appIcon?.let {
-                            UiIconView(
-                                icon = it,
-                                modifier = Modifier.size(20.dp).clip(RoundedCornerShape(6.dp)),
-                                tint = Color.Unspecified,
+                        Box {
+                            Box(
+                                modifier =
+                                    Modifier.size(64.dp)
+                                        .clip(RoundedCornerShape(20.dp))
+                                        .background(LocalContentColor.current.copy(alpha = 0.16f)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                if (artwork != null) {
+                                    Image(
+                                        painter = rememberDrawablePainter(artwork.drawable),
+                                        contentDescription = null,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize(),
+                                    )
+                                } else {
+                                    model.appIcon?.let {
+                                        UiIconView(
+                                            icon = it,
+                                            modifier = Modifier.size(32.dp).clip(CircleShape),
+                                            tint = Color.Unspecified,
+                                        )
+                                    }
+                                }
+                            }
+                            if (artwork != null) {
+                                model.appIcon?.let {
+                                    UiIconView(
+                                        icon = it,
+                                        modifier =
+                                            Modifier.align(Alignment.BottomEnd)
+                                                .offset(4.dp, 4.dp)
+                                                .size(22.dp)
+                                                .clip(CircleShape),
+                                        tint = Color.Unspecified,
+                                    )
+                                }
+                            }
+                        }
+                        Column {
+                            Text(
+                                text = model.songName?.toString().orEmpty(),
+                                style = MaterialTheme.typography.titleMediumEmphasized,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text =
+                                    model.artistName?.toString()
+                                        ?: model.appName.orEmpty(),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = LocalContentColor.current.copy(alpha = 0.7f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
-                        Text(
-                            text = model.appName.orEmpty(),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = LocalContentColor.current.copy(alpha = 0.8f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
                     }
                     FilledTonalIconButton(
                         onClick = { model.openOutputSwitcher?.invoke() },
-                        shapes = IconButtonDefaults.shapes(),
+                        shape = CircleShape,
                         enabled = model.openOutputSwitcher != null,
                         colors = tonalColors(),
-                        modifier =
-                            Modifier.size(
-                                IconButtonDefaults.smallContainerSize(IconButtonWidthOption.Wide)
-                            ),
+                        modifier = Modifier.size(44.dp),
                     ) {
                         UiIconView(
                             icon =
@@ -174,21 +219,6 @@ fun DynamicIslandMediaPopup(
                         )
                     }
                 }
-                Column {
-                    Text(
-                        text = model.songName?.toString().orEmpty(),
-                        style = MaterialTheme.typography.titleLargeEmphasized,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = model.artistName?.toString().orEmpty(),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = LocalContentColor.current.copy(alpha = 0.8f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
                 if (model.durationMs > 0L) {
                     MediaProgressSection(
                         positionMs = model.positionMs,
@@ -201,14 +231,12 @@ fun DynamicIslandMediaPopup(
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement =
-                        Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     MediaActionButton(action = model.previousAction)
                     PlayPauseButton(
                         action = model.playOrPause,
-                        isPlaying = model.isPlaying,
                         accent = accent,
                         onAccent = onAccent,
                     )
@@ -273,10 +301,7 @@ private fun MediaProgressSection(
                 enabled = canBeScrubbed,
                 valueRange = 0f..durationMs.toFloat(),
                 thumb = {
-                    Box(
-                        Modifier.size(width = 4.dp, height = 16.dp)
-                            .background(accent, RoundedCornerShape(2.dp))
-                    )
+                    Box(Modifier.size(14.dp).background(accent, CircleShape))
                 },
                 track = { state ->
                     LinearWavyProgressIndicator(
@@ -306,67 +331,54 @@ private fun MediaProgressSection(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun PlayPauseButton(
-    action: MediaAction?,
-    isPlaying: Boolean,
-    accent: Color,
-    onAccent: Color,
-) {
-    val size = IconButtonDefaults.mediumContainerSize(IconButtonWidthOption.Wide)
+private fun PlayPauseButton(action: MediaAction?, accent: Color, onAccent: Color) {
     val icon = action?.icon
     if (action == null || icon == null) {
-        Spacer(modifier = Modifier.size(size))
+        Spacer(modifier = Modifier.size(68.dp))
         return
     }
-    FilledIconToggleButton(
-        checked = isPlaying,
-        onCheckedChange = { action.action?.run() },
-        shapes = IconButtonDefaults.toggleableShapes(),
+    FilledIconButton(
+        onClick = { action.action?.run() },
+        shape = CircleShape,
         enabled = action.action != null,
         colors =
-            IconButtonDefaults.filledIconToggleButtonColors(
+            IconButtonDefaults.filledIconButtonColors(
                 containerColor = accent,
                 contentColor = onAccent,
-                checkedContainerColor = accent,
-                checkedContentColor = onAccent,
             ),
-        modifier = Modifier.size(size),
+        modifier = Modifier.size(68.dp),
     ) {
-        ActionIcon(action, icon)
+        ActionIcon(action, icon, 32.dp)
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun MediaActionButton(action: MediaAction?) {
-    val size = IconButtonDefaults.mediumContainerSize()
     val icon = action?.icon
     if (action == null || icon == null) {
-        Spacer(modifier = Modifier.size(size))
+        Spacer(modifier = Modifier.size(56.dp))
         return
     }
-    FilledTonalIconButton(
+    IconButton(
         onClick = { action.action?.run() },
-        shapes = IconButtonDefaults.shapes(),
+        shape = CircleShape,
         enabled = action.action != null,
-        colors = tonalColors(),
-        modifier = Modifier.size(size),
+        modifier = Modifier.size(56.dp),
     ) {
-        ActionIcon(action, icon)
+        ActionIcon(action, icon, 30.dp)
     }
 }
 
 @Composable
-private fun ActionIcon(action: MediaAction, icon: android.graphics.drawable.Drawable) {
+private fun ActionIcon(action: MediaAction, icon: android.graphics.drawable.Drawable, size: Dp) {
     UiIconView(
         icon =
             UiIcon.Loaded(
                 icon,
                 action.contentDescription?.toString()?.let { ContentDescription.Loaded(it) },
             ),
-        modifier = Modifier.size(24.dp),
+        modifier = Modifier.size(size),
         tint = LocalContentColor.current,
     )
 }
