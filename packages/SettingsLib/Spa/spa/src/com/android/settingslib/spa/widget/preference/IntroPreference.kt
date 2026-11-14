@@ -106,7 +106,7 @@ private fun IntroIcon(imageVector: ImageVector?) {
 @Composable
 private fun IntroAppIcon(appIcon: @Composable () -> Unit) {
     Box(
-        modifier = Modifier.size(SettingsDimension.itemIconContainerSize).clip(CircleShape),
+        modifier = Modifier.size(SettingsDimension.itemIconContainerSize),
         contentAlignment = Alignment.Center,
     ) {
         appIcon()
