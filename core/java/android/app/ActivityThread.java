@@ -8074,6 +8074,10 @@ public final class ActivityThread extends ClientTransactionHandler
          */
         LocaleList.setDefault(data.config.getLocales());
 
+        if (ArrayUtils.contains(Resources.getSystem().getStringArray(
+                R.array.config_googleSansFlexPackages), data.appInfo.packageName)) {
+            Typeface.sForcedFamily = "google-sans-flex";
+        }
         if (Typeface.ENABLE_LAZY_TYPEFACE_INITIALIZATION) {
             try {
                 Typeface.setSystemFontMap(data.mSerializedSystemFontMap);
