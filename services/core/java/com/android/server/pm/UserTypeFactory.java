@@ -393,7 +393,8 @@ public final class UserTypeFactory {
                 .setDefaultUserProperties(new UserProperties.Builder()
                         .setStartWithParent(true)
                         .setCredentialShareableWithParent(true)
-                        .setMediaSharedWithParent(false)
+                        .setMediaSharedWithParent(
+                                SystemProperties.getBoolean("persist.sys.sandbox_media_shared", false))
                         .setUseParentsContacts(false)
                         .setDeleteAppWithParent(false)
                         .setShowInLauncher(UserProperties.SHOW_IN_LAUNCHER_SEPARATE)
