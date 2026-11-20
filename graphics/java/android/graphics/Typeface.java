@@ -180,6 +180,9 @@ public class Typeface {
     @UnsupportedAppUsage(trackingBug = 123769347)
     static final Map<String, Typeface> sSystemFontMap = new ArrayMap<>();
 
+    /** @hide */
+    public static String sForcedFamily;
+
     // DirectByteBuffer object to hold sSystemFontMap's backing memory mapping.
     static ByteBuffer sSystemFontMapBuffer = null;
     static SharedMemory sSystemFontMapSharedMemory = null;
@@ -972,6 +975,12 @@ public class Typeface {
             final int weight = mStyle == null ? 400 : mStyle.getWeight();
             final int italic =
                     (mStyle == null || mStyle.getSlant() == FontStyle.FONT_SLANT_UPRIGHT) ?  0 : 1;
+            final Typeface forced = sForcedFamily == null ? null : sSystemFontMap.get(sForcedFamily);
+            if (forced != null) {
+                final Paint paint = new Paint();
+                paint.setTypeface(new Typeface(nativeCreateFromArray(ptrArray, 0, weight, italic)));
+                if (paint.hasGlyph("a")) return create(forced, weight, italic == 1);
+            }
             return new Typeface(nativeCreateFromArray(
                     ptrArray, fallbackTypeface.getNativeInstance(), weight, italic), null);
         }
@@ -1582,6 +1591,14 @@ public class Typeface {
         synchronized (SYSTEM_FONT_MAP_LOCK) {
             sSystemFontMap.clear();
             sSystemFontMap.putAll(systemFontMap);
+            final Typeface forced = sForcedFamily == null ? null : systemFontMap.get(sForcedFamily);
+            if (forced != null) {
+                for (String name : new String[] {"sans-serif", "system-ui", "sans-serif-thin",
+                        "sans-serif-light", "sans-serif-medium", "sans-serif-black"}) {
+                    final Typeface t = systemFontMap.get(name);
+                    if (t != null) sSystemFontMap.put(name, create(forced, t.mWeight, t.isItalic()));
+                }
+            }
 
             // We can't assume DEFAULT_FAMILY available on Roboletric.
             if (sSystemFontMap.containsKey(DEFAULT_FAMILY)) {
@@ -1629,7 +1646,7 @@ public class Typeface {
             };
 
             for (String genericFamily : genericFamilies) {
-                registerGenericFamilyNative(genericFamily, systemFontMap.get(genericFamily));
+                registerGenericFamilyNative(genericFamily, sSystemFontMap.get(genericFamily));
             }
         }
     }

@@ -8074,4 +8074,9 @@
 
     <!-- Whether to explicitly disable the Video capability over IWLAN when Wi-Fi Calling is turned off. -->
     <bool name="config_disable_video_capability_when_wfc_off">false</bool>
+
+    <!-- Packages whose text is rendered with the google-sans-flex font family. -->
+    <string-array name="config_googleSansFlexPackages" translatable="false">
+        <item>com.anthropic.claude</item>
+    </string-array>
 </resources>
