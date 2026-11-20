@@ -149,7 +149,7 @@ internal open class AppListViewModelImpl<T : AppRecord>(
                 appEntries = appEntries.sortedWith(listModel.getComparator(option)),
                 option = option,
             )
-        }.combine(searchQuery.flow) { appListData, searchQuery ->
+        }.combine(searchQuery.flow.map { it.trim() }) { appListData, searchQuery ->
             appListData.filter {
                 it.label.contains(other = searchQuery, ignoreCase = true)
             }
