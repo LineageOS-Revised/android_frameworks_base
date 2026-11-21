@@ -555,20 +555,32 @@ internal constructor(
         finisher: Consumer<Uri?>,
         onResult: Consumer<ImageExporter.Result>,
     ) {
-        if (isClipboardOnly()) {
-            copyScreenshotToClipboard(screenshot, requestId, finisher, onResult)
-            return
+        when (clipboardMode()) {
+            CLIPBOARD_MODE_ONLY ->
+                copyScreenshotToClipboard(screenshot, requestId, finisher, onResult)
+            CLIPBOARD_MODE_ALSO ->
+                exportToStorage(screenshot, requestId, finisher) { result ->
+                    result.uri?.let { setClipboardUri(it) }
+                    onResult.accept(result)
+                }
+            else -> exportToStorage(screenshot, requestId, finisher, onResult)
         }
-        exportToStorage(screenshot, requestId, finisher, onResult)
     }
 
-    private fun isClipboardOnly(): Boolean {
+    private fun clipboardMode(): Int {
         return Settings.System.getIntForUser(
             context.contentResolver,
             Settings.System.SCREENSHOT_CLIPBOARD_ONLY,
             0,
             UserHandle.USER_CURRENT,
-        ) == 1
+        )
+    }
+
+    private fun setClipboardUri(uri: Uri) {
+        val clipData = ClipData.newUri(context.contentResolver, "Screenshot", uri)
+        clipData.description.extras =
+            PersistableBundle().apply { putBoolean(EXTRA_SUPPRESS_CLIPBOARD_OVERLAY, true) }
+        context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(clipData)
     }
 
     private fun copyScreenshotToClipboard(
@@ -593,14 +605,7 @@ internal constructor(
                     bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
                 }
                 val uri = FileProvider.getUriForFile(context, FILE_PROVIDER_AUTHORITY, file)
-                val clipData = ClipData.newUri(context.contentResolver, "Screenshot", uri)
-                clipData.description.extras =
-                    PersistableBundle().apply {
-                        putBoolean(EXTRA_SUPPRESS_CLIPBOARD_OVERLAY, true)
-                    }
-                val clipboardManager =
-                    context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                clipboardManager.setPrimaryClip(clipData)
+                setClipboardUri(uri)
                 mainExecutor.execute {
                     onResult.accept(
                         ImageExporter.Result().apply {
@@ -751,6 +756,8 @@ internal constructor(
         private const val SETTINGS_SECURE_USER_SETUP_COMPLETE = "user_setup_complete"
 
         private const val SCREENSHOT_CACHE_DIR = "screenshot"
+        private const val CLIPBOARD_MODE_ONLY = 1
+        private const val CLIPBOARD_MODE_ALSO = 2
         private const val FILE_PROVIDER_AUTHORITY = "com.android.systemui.fileprovider"
 
         private const val EXTRA_SUPPRESS_CLIPBOARD_OVERLAY =
