@@ -5554,10 +5554,6 @@ public final class SurfaceControl implements Parcelable {
                 SurfaceControl sc,
                 @ScreenCapture.ScreenCaptureParams.CompositionFilterFlag
                         int compositionFilterFlag) {
-            if (!Flags.screenCaptureExclusionFlags()) {
-                Log.w(TAG, "setCompositionFilterFlag was called but flag is disabled.");
-                return this;
-            }
             checkPreconditions(sc);
             nativeSetCompositionFilterFlag(mNativeObject, sc.mNativeObject, compositionFilterFlag);
             return this;

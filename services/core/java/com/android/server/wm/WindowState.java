@@ -249,6 +249,7 @@ import android.view.inputmethod.ImeTracker;
 import android.window.ActivityWindowInfo;
 import android.window.ClientWindowFrames;
 import android.window.OnBackInvokedCallbackInfo;
+import android.window.ScreenCapture;
 
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.internal.policy.KeyInterceptionInfo;
@@ -1203,6 +1204,10 @@ class WindowState extends WindowContainer<WindowState> implements WindowManagerP
         // All apps should be considered as occluding when computing TrustedPresentation Thresholds.
         getPendingTransaction().setCanOccludePresentation(mSurfaceControl,
                 canOccludePresentation());
+        if (mAttrs.type == TYPE_STATUS_BAR) {
+            getPendingTransaction().setCompositionFilterFlag(mSurfaceControl,
+                    ScreenCapture.ScreenCaptureParams.FLAG_STATUS_BAR);
+        }
     }
 
 
