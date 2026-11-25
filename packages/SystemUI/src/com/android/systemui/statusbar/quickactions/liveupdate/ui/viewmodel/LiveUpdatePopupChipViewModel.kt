@@ -17,8 +17,12 @@
 package com.android.systemui.statusbar.quickactions.liveupdate.ui.viewmodel
 
 import android.app.Notification
+import android.app.Notification.CallStyle
+import android.app.PendingIntent
+import android.app.Person
 import android.content.Context
 import android.os.SystemClock
+import com.android.internal.R as InternalR
 import com.android.systemui.ActivityIntentHelper
 import com.android.systemui.common.shared.model.Icon
 import com.android.systemui.dagger.qualifiers.Application
@@ -40,6 +44,7 @@ import com.android.systemui.statusbar.quickactions.liveupdate.shared.model.LiveU
 import com.android.systemui.statusbar.quickactions.liveupdate.shared.model.LiveUpdateProgress
 import com.android.systemui.statusbar.quickactions.liveupdate.shared.model.LiveUpdateTimer
 import com.android.systemui.statusbar.quickactions.popups.shared.DynamicIslandFeatureSettings.LIVE_UPDATES
+import com.android.systemui.statusbar.quickactions.popups.shared.NotificationActionModel
 import com.android.systemui.statusbar.quickactions.popups.shared.progressActions
 import com.android.systemui.statusbar.quickactions.popups.shared.toPopupActions
 import com.android.systemui.statusbar.quickactions.popups.ui.model.ChipIcon
@@ -54,7 +59,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 
 /**
  * Live Updates (promoted ongoing notifications) shown in the island instead of the stock status
- * bar chip. Calls keep the stock call chip.
+ * bar chip, calls included.
  */
 class LiveUpdatePopupChipViewModel
 @AssistedInject
@@ -83,6 +88,8 @@ constructor(
     ) {
 
     override fun parse(entry: NotificationEntry): LiveUpdate? {
+        val notification = entry.sbn.notification
+        if (notification.isStyle(CallStyle::class.java)) return notification.toCallUpdate()
         val content = entry.promotedNotificationContentModels?.privateVersion ?: return null
         if (content.style == Style.Call || content.style == Style.CollapsedCall) return null
         if (entry.isHandledAsDelivery(context)) return null
@@ -155,6 +162,59 @@ constructor(
                         actions = update.actions.toPopupActions(),
                     )
                 ),
+        )
+    }
+
+    private fun Notification.toCallUpdate(): LiveUpdate? {
+        val type = extras.getInt(Notification.EXTRA_CALL_TYPE)
+        val ongoing = type == CallStyle.CALL_TYPE_ONGOING
+        val incoming =
+            type == CallStyle.CALL_TYPE_INCOMING || type == CallStyle.CALL_TYPE_SCREENING
+        if (!ongoing && !incoming) return null
+        fun action(resId: Int, key: String) =
+            extras.getParcelable(key, PendingIntent::class.java)?.let {
+                NotificationActionModel(context.getString(resId), it)
+            }
+        val callActions =
+            if (ongoing) {
+                listOfNotNull(
+                    action(
+                        InternalR.string.call_notification_hang_up_action,
+                        Notification.EXTRA_HANG_UP_INTENT,
+                    )
+                        ?: action(
+                            InternalR.string.call_notification_hang_up_action,
+                            Notification.EXTRA_DECLINE_INTENT,
+                        )
+                )
+            } else {
+                listOfNotNull(
+                    action(
+                        InternalR.string.call_notification_decline_action,
+                        Notification.EXTRA_DECLINE_INTENT,
+                    ),
+                    action(
+                        InternalR.string.call_notification_answer_action,
+                        Notification.EXTRA_ANSWER_INTENT,
+                    ),
+                )
+            }
+        val caller =
+            extras.getParcelable(Notification.EXTRA_CALL_PERSON, Person::class.java)?.name
+                ?: extras.getCharSequence(Notification.EXTRA_TITLE)
+        return LiveUpdate(
+            title = caller?.toString()?.trim()?.takeIf { it.isNotEmpty() },
+            text =
+                extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim()?.takeIf {
+                    it.isNotEmpty()
+                },
+            shortText = null,
+            timer =
+                if (ongoing && extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER)) {
+                    LiveUpdateTimer(`when`.toElapsedRealtime(), isCountDown = false)
+                } else null,
+            progress = null,
+            actions = callActions + if (ongoing) progressActions() else emptyList(),
         )
     }
 
