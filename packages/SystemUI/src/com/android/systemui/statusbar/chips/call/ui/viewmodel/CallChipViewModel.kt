@@ -51,6 +51,8 @@ import com.android.systemui.statusbar.chips.uievents.StatusBarChipsUiEventLogger
 import com.android.systemui.statusbar.notification.domain.interactor.HeadsUpNotificationInteractor
 import com.android.systemui.statusbar.notification.domain.model.TopPinnedState
 import com.android.systemui.statusbar.phone.ongoingcall.shared.model.OngoingCallModel
+import com.android.systemui.statusbar.quickactions.popups.shared.DynamicIslandFeatureSettings.LIVE_UPDATES
+import com.android.systemui.statusbar.quickactions.popups.shared.DynamicIslandFeatureSettings.observeDynamicIslandFeatureEnabled
 import com.android.systemui.util.time.SystemClock
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
@@ -60,6 +62,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import lineageos.providers.LineageSettings
 
 /** View model for the ongoing phone call chip shown in the status bar. */
 @SysUISingleton
@@ -185,11 +188,18 @@ constructor(
         }
 
     override val chip: StateFlow<OngoingActivityChipModel> =
-        if (StatusBarChipsReturnAnimations.isEnabled) {
-            chipWithReturnAnimation
-        } else {
-            chipLegacy
-        }
+        combine(
+                if (StatusBarChipsReturnAnimations.isEnabled) chipWithReturnAnimation else chipLegacy,
+                observeDynamicIslandFeatureEnabled(
+                    context,
+                    LineageSettings.System.STATUS_BAR_SHOW_DYNAMIC_ISLAND,
+                    defaultValue = false,
+                ),
+                observeDynamicIslandFeatureEnabled(context, LIVE_UPDATES),
+            ) { chip, island, liveUpdates ->
+                if (island && liveUpdates) OngoingActivityChipModel.Inactive() else chip
+            }
+            .stateIn(scope, SharingStarted.WhileSubscribed(), OngoingActivityChipModel.Inactive())
 
     /**
      * The controller factory that the call chip uses to register and unregister its transition
