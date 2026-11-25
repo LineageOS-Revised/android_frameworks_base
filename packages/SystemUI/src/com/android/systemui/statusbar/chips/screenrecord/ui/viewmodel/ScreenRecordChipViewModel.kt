@@ -116,14 +116,14 @@ constructor(
             isDynamicIslandEnabled,
             observeDynamicIslandFeatureEnabled(context, SCREEN_RECORDING),
         ) { state, dynamicIslandEnabled, screenRecordingEnabled ->
+                // Hidden instead of inactive so the share-to-app chip stays suppressed.
                 val showInIsland = dynamicIslandEnabled && screenRecordingEnabled
-                if (showInIsland) {
-                    return@combine OngoingActivityChipModel.Inactive()
-                }
                 when (state) {
                     is ScreenRecordChipModel.DoingNothing -> OngoingActivityChipModel.Inactive()
-                    is ScreenRecordChipModel.Starting -> state.toOngoingActivityChipModel()
-                    is ScreenRecordChipModel.Recording -> state.toOngoingActivityChipModel()
+                    is ScreenRecordChipModel.Starting ->
+                        state.toOngoingActivityChipModel().copy(isHidden = showInIsland)
+                    is ScreenRecordChipModel.Recording ->
+                        state.toOngoingActivityChipModel().copy(isHidden = showInIsland)
                 }
             }
             // See b/347726238 for [SharingStarted.Lazily] reasoning.
