@@ -37,6 +37,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /** The repository to load the App List data. */
 interface AppListRepository {
@@ -84,7 +86,7 @@ internal class AppListRepositoryImplHelper(private val context: Context) {
         matchAnyUserForAdmin: Boolean,
     ): List<ApplicationInfo> =
         try {
-            coroutineScope {
+            loadMutex.withLock { coroutineScope {
                 // TODO(b/382016780): to be removed after flag cleanup.
                 val hiddenSystemModulesDeferred = async { packageManager.getHiddenSystemModules() }
                 val hideWhenDisabledPackagesDeferred = async {
@@ -99,7 +101,7 @@ internal class AppListRepositoryImplHelper(private val context: Context) {
                 installedApplicationsAsUser.filter { app ->
                     app.isInAppList(loadInstantApps, hiddenSystemModules, hideWhenDisabledPackages)
                 }
-            }
+            } }
         } catch (e: Exception) {
             Log.e(TAG, "loadApps failed", e)
             emptyList()
@@ -215,6 +217,7 @@ internal class AppListRepositoryImplHelper(private val context: Context) {
 
     companion object {
         private const val TAG = "AppListRepositoryImplHelper"
+        private val loadMutex = Mutex()
 
         // TODO(b/382016780): to be removed after flag cleanup.
         private fun ApplicationInfo.isInAppList(
