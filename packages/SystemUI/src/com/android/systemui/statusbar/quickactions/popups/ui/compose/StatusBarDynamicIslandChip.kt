@@ -57,6 +57,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextAlign
@@ -455,7 +456,11 @@ data class DynamicIslandCutoutSpec(
 fun rememberDynamicIslandCutoutSpec(): DynamicIslandCutoutSpec {
     val density = LocalDensity.current
     val view = LocalView.current
-    val displayCutout = view.rootWindowInsets?.displayCutout ?: view.display?.cutout
+    // Read so rotation and display changes recompute the cutout.
+    LocalConfiguration.current
+    val displayCutout =
+        view.rootWindowInsets?.displayCutout
+            ?: (view.display ?: runCatching { view.context.display }.getOrNull())?.cutout
     val topCutout = displayCutout?.topBoundingRectOrNull()
     val rootWidthPx =
         when {
