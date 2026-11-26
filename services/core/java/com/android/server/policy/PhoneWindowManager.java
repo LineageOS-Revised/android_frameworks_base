@@ -219,6 +219,9 @@ import android.view.DisplayInfo;
 import android.view.HapticFeedbackConstants;
 import android.view.IDisplayFoldListener;
 import android.view.InputDevice;
+import android.view.InputEvent;
+import android.view.InputEventReceiver;
+import android.view.InputMonitor;
 import android.view.KeyCharacterMap;
 import android.view.KeyEvent;
 import android.view.KeyboardShortcutGroup;
@@ -711,6 +714,7 @@ public class PhoneWindowManager implements WindowManagerPolicy {
 
     // Whether system navigation keys are enabled
     boolean mSystemNavigationKeysEnabled;
+    volatile boolean mThreeFingerGesture;
 
     // TODO(b/111361251): Remove default when the dependencies are multi-display ready.
     Display mDefaultDisplay;
@@ -957,6 +961,9 @@ public class PhoneWindowManager implements WindowManagerPolicy {
                     UserHandle.USER_ALL);
             resolver.registerContentObserver(Settings.Global.getUriFor(
                     Settings.Global.POWER_BUTTON_SHORT_PRESS), false, this,
+                    UserHandle.USER_ALL);
+            resolver.registerContentObserver(Settings.System.getUriFor(
+                    Settings.System.THREE_FINGER_GESTURE), false, this,
                     UserHandle.USER_ALL);
             resolver.registerContentObserver(Settings.Global.getUriFor(
                     Settings.Global.POWER_BUTTON_DOUBLE_PRESS), false, this,
@@ -3454,6 +3461,8 @@ public class PhoneWindowManager implements WindowManagerPolicy {
                     LineageSettings.Secure.RING_HOME_BUTTON_BEHAVIOR,
                     LineageSettings.Secure.RING_HOME_BUTTON_BEHAVIOR_DEFAULT,
                     UserHandle.USER_CURRENT);
+            mThreeFingerGesture = Settings.System.getIntForUser(resolver,
+                    Settings.System.THREE_FINGER_GESTURE, 0, UserHandle.USER_CURRENT) == 1;
             mSystemNavigationKeysEnabled = Settings.Secure.getIntForUser(resolver,
                     Settings.Secure.SYSTEM_NAVIGATION_KEYS_ENABLED,
                     0, UserHandle.USER_CURRENT) == 1;
@@ -6731,6 +6740,9 @@ public class PhoneWindowManager implements WindowManagerPolicy {
             mDefaultDisplayPolicy.setDockMode(dockMode);
         }
 
+        new ThreeFingerSwipeListener(
+                mInputManager.monitorGestureInput("ThreeFingerSwipe", DEFAULT_DISPLAY));
+
         readCameraLensCoverState();
         updateUiMode();
         mDefaultDisplayRotation.updateOrientationListener();
@@ -7817,6 +7829,53 @@ public class PhoneWindowManager implements WindowManagerPolicy {
 
         public boolean isAnyCameraInUse() {
             return !mCameraInUse.isEmpty();
+        }
+    }
+
+    private final class ThreeFingerSwipeListener extends InputEventReceiver {
+        private final InputMonitor mMonitor;
+        private final int[] mIds = new int[3];
+        private final float[] mStartY = new float[3];
+        private boolean mTracking;
+
+        ThreeFingerSwipeListener(InputMonitor monitor) {
+            super(monitor.getInputChannel(), mHandler.getLooper());
+            mMonitor = monitor;
+        }
+
+        @Override
+        public void onInputEvent(InputEvent event) {
+            if (event instanceof MotionEvent motionEvent) onPointerEvent(motionEvent);
+            finishInputEvent(event, false);
+        }
+
+        private void onPointerEvent(MotionEvent event) {
+            if (!mThreeFingerGesture) return;
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_POINTER_DOWN:
+                    mTracking = event.getPointerCount() == 3;
+                    if (mTracking) mMonitor.pilferPointers();
+                    for (int i = 0; mTracking && i < 3; i++) {
+                        mIds[i] = event.getPointerId(i);
+                        mStartY[i] = event.getY(i);
+                    }
+                    break;
+                case MotionEvent.ACTION_MOVE:
+                    if (!mTracking || event.getPointerCount() != 3) break;
+                    final float threshold =
+                            mContext.getResources().getDisplayMetrics().density * 80;
+                    for (int i = 0; i < 3; i++) {
+                        final int index = event.findPointerIndex(mIds[i]);
+                        if (index < 0 || event.getY(index) - mStartY[i] < threshold) return;
+                    }
+                    mTracking = false;
+                    mHandler.post(() -> takeScreenshot(TAKE_SCREENSHOT_FULLSCREEN,
+                            SCREENSHOT_KEY_OTHER));
+                    break;
+                default:
+                    mTracking = false;
+                    break;
+            }
         }
     }
 
