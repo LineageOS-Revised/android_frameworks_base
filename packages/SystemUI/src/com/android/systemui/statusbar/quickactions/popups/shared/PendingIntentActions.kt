@@ -68,7 +68,7 @@ fun PendingIntent?.toSendAction(): (() -> Unit)? {
 data class NotificationActionModel(val title: String, val intent: PendingIntent)
 
 /** The app's own buttons (cancel, pause, resume...), skipping inline replies. */
-fun Notification.progressActions(): List<NotificationActionModel> =
+fun Notification.progressActions(limit: Int = 2): List<NotificationActionModel> =
     actions.orEmpty()
         .filter { it.remoteInputs.isNullOrEmpty() }
         .mapNotNull { action ->
@@ -76,7 +76,7 @@ fun Notification.progressActions(): List<NotificationActionModel> =
             val intent = action.actionIntent
             if (title != null && intent != null) NotificationActionModel(title, intent) else null
         }
-        .take(2)
+        .take(limit)
 
 fun List<NotificationActionModel>.toPopupActions(): List<PopupActionModel> = mapNotNull {
     it.intent.toSendAction()?.let { onClick -> PopupActionModel(it.title, onClick) }
