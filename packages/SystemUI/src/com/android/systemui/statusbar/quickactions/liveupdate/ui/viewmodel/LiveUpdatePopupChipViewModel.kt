@@ -226,7 +226,9 @@ constructor(
                     LiveUpdateTimer(`when`.toElapsedRealtime(), isCountDown = false)
                 } else null,
             progress = null,
-            actions = callActions + if (ongoing || !callStyle) progressActions() else emptyList(),
+            actions =
+                (callActions + if (ongoing || !callStyle) progressActions(3) else emptyList())
+                    .take(3),
         )
     }
 
