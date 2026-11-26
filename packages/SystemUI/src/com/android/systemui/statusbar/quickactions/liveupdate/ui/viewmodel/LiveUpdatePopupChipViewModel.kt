@@ -89,7 +89,13 @@ constructor(
 
     override fun parse(entry: NotificationEntry): LiveUpdate? {
         val notification = entry.sbn.notification
-        if (notification.isStyle(CallStyle::class.java)) return notification.toCallUpdate()
+        if (
+            notification.isStyle(CallStyle::class.java) ||
+                (notification.category == Notification.CATEGORY_CALL &&
+                    (notification.flags and Notification.FLAG_ONGOING_EVENT) != 0)
+        ) {
+            return notification.toCallUpdate()
+        }
         val content = entry.promotedNotificationContentModels?.privateVersion ?: return null
         if (content.style == Style.Call || content.style == Style.CollapsedCall) return null
         if (entry.isHandledAsDelivery(context)) return null
@@ -166,17 +172,23 @@ constructor(
     }
 
     private fun Notification.toCallUpdate(): LiveUpdate? {
+        // Apps without CallStyle (e.g. Dialer) only set CATEGORY_CALL and their own actions.
+        val callStyle = isStyle(CallStyle::class.java)
         val type = extras.getInt(Notification.EXTRA_CALL_TYPE)
-        val ongoing = type == CallStyle.CALL_TYPE_ONGOING
+        val ongoing =
+            if (callStyle) type == CallStyle.CALL_TYPE_ONGOING
+            else extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER)
         val incoming =
             type == CallStyle.CALL_TYPE_INCOMING || type == CallStyle.CALL_TYPE_SCREENING
-        if (!ongoing && !incoming) return null
+        if (callStyle && !ongoing && !incoming) return null
         fun action(resId: Int, key: String) =
             extras.getParcelable(key, PendingIntent::class.java)?.let {
                 NotificationActionModel(context.getString(resId), it)
             }
         val callActions =
-            if (ongoing) {
+            if (!callStyle) {
+                emptyList()
+            } else if (ongoing) {
                 listOfNotNull(
                     action(
                         InternalR.string.call_notification_hang_up_action,
@@ -214,7 +226,7 @@ constructor(
                     LiveUpdateTimer(`when`.toElapsedRealtime(), isCountDown = false)
                 } else null,
             progress = null,
-            actions = callActions + if (ongoing) progressActions() else emptyList(),
+            actions = callActions + if (ongoing || !callStyle) progressActions() else emptyList(),
         )
     }
 
