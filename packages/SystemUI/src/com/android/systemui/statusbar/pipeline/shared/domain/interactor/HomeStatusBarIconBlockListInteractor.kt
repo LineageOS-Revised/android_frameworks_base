@@ -22,9 +22,11 @@ import com.android.systemui.dagger.SysUISingleton
 import com.android.systemui.dagger.qualifiers.Main
 import com.android.systemui.res.R
 import com.android.systemui.shared.settings.data.repository.SecureSettingsRepository
+import com.android.systemui.statusbar.phone.ui.StatusBarIconController
 import com.android.systemui.statusbar.systemstatusicons.domain.interactor.SystemStatusIconBlocklistInteractor
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 
 /** A place to define the blocklist/allowlist for home status bar icons */
@@ -42,18 +44,24 @@ constructor(@Main res: Resources, secureSettingsRepository: SecureSettingsReposi
     private val shouldShowVibrateIcon: Flow<Boolean> =
         secureSettingsRepository.boolSetting(Settings.Secure.STATUS_BAR_SHOW_VIBRATE_ICON, false)
 
+    private val tunerHiddenIcons: Flow<List<String>> =
+        secureSettingsRepository.stringSetting(StatusBarIconController.ICON_HIDE_LIST).map {
+            it?.split(',')?.filter(String::isNotEmpty)
+                ?: res.getStringArray(R.array.config_statusBarIconsToExclude).toList()
+        }
+
     override val blockedIconSlots: Flow<Set<String>> =
-        shouldShowVibrateIcon.map {
+        combine(shouldShowVibrateIcon, tunerHiddenIcons) { showVibrate, hidden ->
             val defaultSet = defaultBlockedIcons.toMutableSet()
             // It's possible that the vibrate icon was in the default blocklist, so we manually
             // merge the setting and list
-            if (it) {
+            if (showVibrate) {
                 defaultSet.remove(vibrateIconSlot)
             } else {
                 defaultSet.add(vibrateIconSlot)
             }
 
-            defaultSet
+            defaultSet + hidden
         }
 
     val iconBlockList: Flow<List<String>> = blockedIconSlots.map { it.toList() }
