@@ -3141,9 +3141,11 @@ public class PhoneWindowManager implements WindowManagerPolicy {
                     Settings.Secure.INCALL_BACK_BUTTON_BEHAVIOR,
                     Settings.Secure.INCALL_BACK_BUTTON_BEHAVIOR_DEFAULT,
                     UserHandle.USER_CURRENT);
-            mSystemNavigationKeysEnabled = Settings.Secure.getIntForUser(resolver,
-                    Settings.Secure.SYSTEM_NAVIGATION_KEYS_ENABLED,
-                    0, UserHandle.USER_CURRENT) == 1;
+            mSystemNavigationKeysEnabled = mContext.getResources().getBoolean(
+                    R.bool.config_supportSystemNavigationKeys)
+                    && Settings.Secure.getIntForUser(resolver,
+                            Settings.Secure.SYSTEM_NAVIGATION_KEYS_ENABLED,
+                            0, UserHandle.USER_CURRENT) == 1;
             mRingerToggleChord = Settings.Secure.getStringForUser(resolver,
                     Settings.Secure.VOLUME_HUSH_GESTURE,
                     UserHandle.USER_CURRENT);
