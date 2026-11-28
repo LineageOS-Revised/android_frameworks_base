@@ -49,6 +49,7 @@ import com.android.systemui.doze.DozeReceiver;
 import com.android.systemui.keyguard.WakefulnessLifecycle;
 import com.android.systemui.keyguard.domain.interactor.AodDimInteractor;
 import com.android.systemui.keyguard.domain.interactor.DozeInteractor;
+import com.android.systemui.res.R;
 import com.android.systemui.scene.shared.flag.SceneContainerFlag;
 import com.android.systemui.shade.NotificationShadeWindowViewController;
 import com.android.systemui.shade.domain.interactor.ShadeLockscreenInteractor;
@@ -323,10 +324,16 @@ public final class DozeServiceHost implements DozeHost {
         // execute the transition. The pulse callback will then be invoked when the scrims
         // are black, indicating that CentralSurfaces is ready to present the rest of the UI.
         mPulsing = true;
+        EdgeLightView edgeLight = reason == DozeLog.PULSE_REASON_NOTIFICATION
+                ? mNotificationShadeWindowViewController.getView().findViewById(R.id.edge_light)
+                : null;
         mDozeScrimController.pulse(new PulseCallback() {
             @Override
             public void onPulseStarted() {
                 callback.onPulseStarted(); // requestState(DozeMachine.State.DOZE_PULSING)
+                if (edgeLight != null) {
+                    edgeLight.show();
+                }
                 mCentralSurfaces.updateNotificationPanelTouchState();
                 setPulsing(true);
             }
@@ -334,6 +341,9 @@ public final class DozeServiceHost implements DozeHost {
             @Override
             public void onPulseFinished() {
                 mPulsing = false;
+                if (edgeLight != null) {
+                    edgeLight.hide();
+                }
                 callback.onPulseFinished(); // requestState(DozeMachine.State.DOZE_PULSE_DONE)
                 mCentralSurfaces.updateNotificationPanelTouchState();
                 if (mScrimController != null) {

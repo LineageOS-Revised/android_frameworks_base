@@ -132,4 +132,12 @@
         android:importantForAccessibility="no"
         sysui:ignoreRightInset="true"
     />
+
+    <com.android.systemui.statusbar.phone.EdgeLightView
+        android:id="@+id/edge_light"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:visibility="gone"
+        sysui:ignoreRightInset="true" />
 </com.android.systemui.shade.NotificationShadeWindowView>
