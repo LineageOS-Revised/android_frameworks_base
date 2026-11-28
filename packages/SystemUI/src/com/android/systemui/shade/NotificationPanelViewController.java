@@ -4447,9 +4447,7 @@ public final class NotificationPanelViewController implements
             retickerDismiss(true);
         }
 
-        if (visibility && getExpandedFraction() != 1) {
-            mNotificationStackScroller.setVisibility(View.GONE);
-
+        if (visibility && getExpandedFraction() != 1 && !isKeyguardShowing()) {
             NotificationEntry entry = mHeadsUpManager.getTopEntry();
             if (entry == null) {
                 return;
@@ -4475,6 +4473,7 @@ public final class NotificationPanelViewController implements
                 return;
             }
 
+            mNotificationStackScroller.setVisibility(View.INVISIBLE);
             String reTickerContent = contentCharSequence.toString();
             CharSequence titleCharSequence = notification.extras.getCharSequence(Notification.EXTRA_TITLE);
             String reTickerAppName = titleCharSequence != null ? titleCharSequence.toString() : "";
