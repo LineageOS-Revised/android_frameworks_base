@@ -3797,6 +3797,18 @@ public final class InputMethodManagerService implements IInputMethodManagerImpl.
         return imeClientFocus == WindowManagerInternal.ImeClientFocusResult.HAS_IME_FOCUS;
     }
 
+    /** Clone and sandbox profiles use the parent's IME unless the shared keyboard is off. */
+    private int resolveSharedImeUserId(@UserIdInt int userId) {
+        if (mConcurrentMultiUserModeEnabled
+                || !SystemProperties.getBoolean("persist.sys.profile_shared_ime", true)) {
+            return userId;
+        }
+        final UserInfo ui = mUserManagerInternal.getUserInfo(userId);
+        return ui != null && (ui.isCloneProfile()
+                || UserManager.USER_TYPE_PROFILE_SANDBOX.equals(ui.userType))
+                ? ui.profileGroupId : userId;
+    }
+
     @Override
     public void startInputOrWindowGainedFocus(
             @StartInputReason int startInputReason, @NonNull IInputMethodClient client,
@@ -3820,7 +3832,7 @@ public final class InputMethodManagerService implements IInputMethodManagerImpl.
                 cs.mClient.onStartInputResult(res, startInputSeq);
                 // For first-time client bind, MSG_BIND should arrive after MSG_START_INPUT_RESULT.
                 if (res.result == InputBindResult.ResultCode.SUCCESS_WAITING_IME_SESSION) {
-                    requestClientSessionLocked(cs, userId);
+                    requestClientSessionLocked(cs, resolveSharedImeUserId(userId));
                     requestClientSessionForAccessibilityLocked(cs);
                 }
             } else {
@@ -3872,14 +3884,7 @@ public final class InputMethodManagerService implements IInputMethodManagerImpl.
             Slog.w(TAG, "User #" + userId + " is not running.");
             return InputBindResult.INVALID_USER;
         }
-        if (!mConcurrentMultiUserModeEnabled
-                && SystemProperties.getBoolean("persist.sys.profile_shared_ime", true)) {
-            final UserInfo ui = mUserManagerInternal.getUserInfo(userId);
-            if (ui != null && (ui.isCloneProfile()
-                    || UserManager.USER_TYPE_PROFILE_SANDBOX.equals(ui.userType))) {
-                userId = ui.profileGroupId;
-            }
-        }
+        userId = resolveSharedImeUserId(userId);
         final var userData = getUserData(userId);
         try {
             Trace.traceBegin(TRACE_TAG_WINDOW_MANAGER,
