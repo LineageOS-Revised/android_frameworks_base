@@ -62,7 +62,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import lineageos.providers.LineageSettings
+import android.provider.Settings
 
 /** View model for the ongoing phone call chip shown in the status bar. */
 @SysUISingleton
@@ -192,7 +192,7 @@ constructor(
                 if (StatusBarChipsReturnAnimations.isEnabled) chipWithReturnAnimation else chipLegacy,
                 observeDynamicIslandFeatureEnabled(
                     context,
-                    LineageSettings.System.STATUS_BAR_SHOW_DYNAMIC_ISLAND,
+                    "status_bar_show_dynamic_island",
                     defaultValue = false,
                 ),
                 observeDynamicIslandFeatureEnabled(context, LIVE_UPDATES),

@@ -25,7 +25,7 @@ import android.os.UserHandle
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-import lineageos.providers.LineageSettings
+import android.provider.Settings
 
 object DynamicIslandFeatureSettings {
     const val MEDIA_CONTROLS = "status_bar_dynamic_island_media_controls"
@@ -44,7 +44,7 @@ object DynamicIslandFeatureSettings {
         key: String,
         defaultValue: Boolean = true,
     ): Boolean {
-        return LineageSettings.System.getIntForUser(
+        return Settings.System.getIntForUser(
             this,
             key,
             if (defaultValue) 1 else 0,
@@ -71,7 +71,7 @@ object DynamicIslandFeatureSettings {
                 }
 
             context.contentResolver.registerContentObserver(
-                LineageSettings.System.getUriFor(key),
+                Settings.System.getUriFor(key),
                 false,
                 observer,
                 UserHandle.USER_ALL,

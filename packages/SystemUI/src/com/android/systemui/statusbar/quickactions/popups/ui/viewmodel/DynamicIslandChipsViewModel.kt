@@ -49,7 +49,7 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import lineageos.providers.LineageSettings
+import android.provider.Settings
 
 /**
  * View model deciding which system process chips to show in the status bar. Emits a list of
@@ -159,8 +159,8 @@ constructor(
     override suspend fun onActivated(): Nothing {
         coroutineScope {
             context.contentResolver.registerContentObserver(
-                LineageSettings.System.getUriFor(
-                    LineageSettings.System.STATUS_BAR_SHOW_DYNAMIC_ISLAND
+                Settings.System.getUriFor(
+                    "status_bar_show_dynamic_island"
                 ),
                 false,
                 dynamicIslandObserver,
@@ -210,9 +210,9 @@ constructor(
     )
 
     private fun readDynamicIslandEnabled(): Boolean {
-        return LineageSettings.System.getIntForUser(
+        return Settings.System.getIntForUser(
             context.contentResolver,
-            LineageSettings.System.STATUS_BAR_SHOW_DYNAMIC_ISLAND,
+            "status_bar_show_dynamic_island",
             0,
             UserHandle.USER_CURRENT,
         ) != 0

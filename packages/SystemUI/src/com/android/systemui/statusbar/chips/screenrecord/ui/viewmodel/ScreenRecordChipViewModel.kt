@@ -67,7 +67,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import lineageos.providers.LineageSettings
+import android.provider.Settings
 
 /** View model for the screen recording chip shown in the status bar. */
 @SysUISingleton
@@ -98,8 +98,8 @@ constructor(
                     }
 
                 context.contentResolver.registerContentObserver(
-                    LineageSettings.System.getUriFor(
-                        LineageSettings.System.STATUS_BAR_SHOW_DYNAMIC_ISLAND
+                    Settings.System.getUriFor(
+                        "status_bar_show_dynamic_island"
                     ),
                     false,
                     observer,
@@ -261,9 +261,9 @@ constructor(
     }
 
     private fun readDynamicIslandEnabled(): Boolean {
-        return LineageSettings.System.getIntForUser(
+        return Settings.System.getIntForUser(
             context.contentResolver,
-            LineageSettings.System.STATUS_BAR_SHOW_DYNAMIC_ISLAND,
+            "status_bar_show_dynamic_island",
             0,
             UserHandle.USER_CURRENT,
         ) != 0

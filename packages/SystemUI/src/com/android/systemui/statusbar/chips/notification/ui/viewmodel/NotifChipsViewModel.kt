@@ -66,7 +66,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import lineageos.providers.LineageSettings
+import android.provider.Settings
 
 /** A view model for status bar chips for promoted ongoing notifications. */
 @SysUISingleton
@@ -88,7 +88,7 @@ constructor(
         combine(
                 observeDynamicIslandFeatureEnabled(
                     context,
-                    LineageSettings.System.STATUS_BAR_SHOW_DYNAMIC_ISLAND,
+                    "status_bar_show_dynamic_island",
                     defaultValue = false,
                 ),
                 observeDynamicIslandFeatureEnabled(context, LIVE_UPDATES),

@@ -43,7 +43,7 @@ import com.android.systemui.statusbar.quickactions.sysmon.data.SystemMonitorRepo
 
 import javax.inject.Inject;
 
-import lineageos.providers.LineageSettings;
+import android.provider.Settings;
 
 /** Quick settings tile: system monitor in the dynamic island **/
 public class SystemMonitorTile extends QSTileImpl<BooleanState> {
@@ -102,12 +102,12 @@ public class SystemMonitorTile extends QSTileImpl<BooleanState> {
     }
 
     private boolean isAvailableNow() {
-        return isEnabled(LineageSettings.System.STATUS_BAR_SHOW_DYNAMIC_ISLAND, 0)
-                && isEnabled(LineageSettings.System.STATUS_BAR_DYNAMIC_ISLAND_SYSTEM_MONITOR, 1);
+        return isEnabled("status_bar_show_dynamic_island", 0)
+                && isEnabled("status_bar_dynamic_island_system_monitor", 1);
     }
 
     private boolean isEnabled(String key, int def) {
-        return LineageSettings.System.getIntForUser(mContext.getContentResolver(), key, def,
+        return Settings.System.getIntForUser(mContext.getContentResolver(), key, def,
                 UserHandle.USER_CURRENT) != 0;
     }
 

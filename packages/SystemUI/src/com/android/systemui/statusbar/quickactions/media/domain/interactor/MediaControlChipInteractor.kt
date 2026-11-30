@@ -67,7 +67,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import lineageos.providers.LineageSettings
+import android.provider.Settings
 
 private const val PLAYBACK_POSITION_POLL_INTERVAL_MS = 1000L
 
@@ -197,8 +197,8 @@ constructor(
         }
         isInitialized = true
         context.contentResolver.registerContentObserver(
-            LineageSettings.System.getUriFor(
-                LineageSettings.System.STATUS_BAR_SHOW_DYNAMIC_ISLAND
+            Settings.System.getUriFor(
+                "status_bar_show_dynamic_island"
             ),
             false,
             dynamicIslandObserver,
@@ -211,9 +211,9 @@ constructor(
 
     private fun updateDynamicIslandState() {
         isDynamicIslandEnabled.value =
-            LineageSettings.System.getIntForUser(
+            Settings.System.getIntForUser(
                 context.contentResolver,
-                LineageSettings.System.STATUS_BAR_SHOW_DYNAMIC_ISLAND,
+                "status_bar_show_dynamic_island",
                 0,
                 UserHandle.USER_CURRENT
             ) != 0

@@ -181,4 +181,31 @@
 
     <!-- System monitor QS tile -->
     <string name="quick_settings_system_monitor_label">System monitor</string>
+
+    <!-- Dynamic Island -->
+    <string name="dynamic_island_screen_record_short">REC</string>
+    <string name="dynamic_island_screen_record_active">Recording is active</string>
+    <string name="dynamic_island_screen_record_countdown">Starts in %1$ss</string>
+    <string name="dynamic_island_alarm_title">Next alarm</string>
+    <string name="dynamic_island_flashlight_enabled">Enabled</string>
+    <string name="dynamic_island_flashlight_short">ON</string>
+    <string name="dynamic_island_open_action">Open</string>
+    <string name="dynamic_island_open_clock_action">Open clock</string>
+    <string name="dynamic_island_stopwatch_title">Stopwatch</string>
+    <string name="dynamic_island_alarm_active_title">Alarm</string>
+    <!-- Badge on the dynamic island score card while a match is in progress. [CHAR LIMIT=8] -->
+    <string name="dynamic_island_live_badge">LIVE</string>
+    <string name="dynamic_island_delivery_placed">Order placed</string>
+    <string name="dynamic_island_delivery_preparing">Preparing</string>
+    <string name="dynamic_island_delivery_on_the_way">On the way</string>
+    <string name="dynamic_island_delivery_arriving">Arriving</string>
+    <string name="dynamic_island_transfer_more">+%1$d more</string>
+    <string name="system_monitor_title">System monitor</string>
+    <string name="system_monitor_close">Close</string>
+    <string name="system_monitor_battery">Battery</string>
+    <string name="system_monitor_top">Top processes</string>
+    <string name="dynamic_island_action_snooze">Snooze</string>
+    <string name="dynamic_island_action_lap">Lap</string>
+    <string name="dynamic_island_action_stop">Stop</string>
+    <string name="dynamic_island_action_resume">Resume</string>
 </resources>
