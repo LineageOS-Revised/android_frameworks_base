@@ -113,6 +113,11 @@ to pre-existing users, but cannot uninstall pre-existing system packages from pr
         <do-not-install-in user-type="android.os.usertype.profile.SANDBOX" />
     </install-in-user-type>
 
+    <!-- Settings, so app info pages can open apps that live in sandbox profiles -->
+    <install-in-user-type package="com.android.settings">
+        <install-in user-type="android.os.usertype.profile.SANDBOX" />
+    </install-in-user-type>
+
     <!-- Settings Storage (SettingsProvider)  -->
     <install-in-user-type package="com.android.providers.settings">
         <install-in user-type="SYSTEM" />
