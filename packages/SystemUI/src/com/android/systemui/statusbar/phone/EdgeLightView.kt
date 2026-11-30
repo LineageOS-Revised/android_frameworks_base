@@ -23,7 +23,12 @@ import com.android.settingslib.Utils
 
 class EdgeLightView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
 
-    private val paint =
+    private val glowPaint =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeCap = Paint.Cap.ROUND
+        }
+    private val corePaint =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
             strokeCap = Paint.Cap.ROUND
@@ -33,10 +38,7 @@ class EdgeLightView(context: Context, attrs: AttributeSet?) : View(context, attr
         ValueAnimator.ofFloat(0f, 1f).apply {
             repeatCount = 2
             interpolator = LinearInterpolator()
-            addUpdateListener {
-                alpha = 1f - it.animatedFraction * it.animatedFraction
-                invalidate()
-            }
+            addUpdateListener { invalidate() }
             doOnEnd { visibility = GONE }
         }
 
@@ -59,14 +61,16 @@ class EdgeLightView(context: Context, attrs: AttributeSet?) : View(context, attr
                 UserHandle.USER_CURRENT,
             )
         this.color = if (color == 0) Utils.getColorAccentDefaultColor(context) else color
-        paint.strokeWidth =
+        val thickness =
             Settings.Secure.getIntForUser(
                 context.contentResolver,
                 THICKNESS_SETTING,
                 12,
                 UserHandle.USER_CURRENT,
             ) * resources.displayMetrics.density
-        paint.maskFilter = BlurMaskFilter(paint.strokeWidth / 2, BlurMaskFilter.Blur.NORMAL)
+        corePaint.strokeWidth = thickness / 2
+        glowPaint.strokeWidth = thickness
+        glowPaint.maskFilter = BlurMaskFilter(thickness, BlurMaskFilter.Blur.NORMAL)
         animator.duration =
             6000L /
                 Settings.Secure.getIntForUser(
@@ -83,22 +87,25 @@ class EdgeLightView(context: Context, attrs: AttributeSet?) : View(context, attr
     fun hide() = animator.cancel()
 
     override fun onDraw(canvas: Canvas) {
-        val inset = paint.strokeWidth
+        val inset = corePaint.strokeWidth
         val center = height / 2f
         val span = center * animator.animatedValue as Float
         if (span <= 0f) return
-        paint.shader =
+        val shader =
             LinearGradient(
                 0f,
                 center - span,
                 0f,
                 center + span,
-                intArrayOf(Color.TRANSPARENT, color, Color.TRANSPARENT),
-                null,
+                intArrayOf(Color.TRANSPARENT, color, color, Color.TRANSPARENT),
+                floatArrayOf(0f, 0.2f, 0.8f, 1f),
                 Shader.TileMode.CLAMP,
             )
-        canvas.drawLine(inset, center - span, inset, center + span, paint)
-        canvas.drawLine(width - inset, center - span, width - inset, center + span, paint)
+        for (paint in arrayOf(glowPaint, corePaint)) {
+            paint.shader = shader
+            canvas.drawLine(inset, center - span, inset, center + span, paint)
+            canvas.drawLine(width - inset, center - span, width - inset, center + span, paint)
+        }
     }
 
     companion object {
