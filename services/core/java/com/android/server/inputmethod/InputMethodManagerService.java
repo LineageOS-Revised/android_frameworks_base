@@ -106,6 +106,7 @@ import android.os.ResultReceiver;
 import android.os.ShellCallback;
 import android.os.ShellCommand;
 import android.os.SystemClock;
+import android.os.SystemProperties;
 import android.os.Trace;
 import android.os.UserHandle;
 import android.os.UserManager;
@@ -3870,6 +3871,14 @@ public final class InputMethodManagerService implements IInputMethodManagerImpl.
             // important process.
             Slog.w(TAG, "User #" + userId + " is not running.");
             return InputBindResult.INVALID_USER;
+        }
+        if (!mConcurrentMultiUserModeEnabled
+                && SystemProperties.getBoolean("persist.sys.profile_shared_ime", true)) {
+            final UserInfo ui = mUserManagerInternal.getUserInfo(userId);
+            if (ui != null && (ui.isCloneProfile()
+                    || UserManager.USER_TYPE_PROFILE_SANDBOX.equals(ui.userType))) {
+                userId = ui.profileGroupId;
+            }
         }
         final var userData = getUserData(userId);
         try {
