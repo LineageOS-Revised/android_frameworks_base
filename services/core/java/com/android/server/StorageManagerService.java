@@ -911,8 +911,8 @@ class StorageManagerService extends IStorageManager.Stub
                     final UserManager um = mContext.getSystemService(UserManager.class);
                     final int userSerialNumber = um.getUserSerialNumber(userId);
                     final UserInfo userInfo = um.getUserInfo(userId);
-                    if (userInfo.isCloneProfile()) {
-                        // Only clone profiles share storage with their parent
+                    if (um.getUserProperties(UserHandle.of(userId)).isMediaSharedWithParent()) {
+                        // Only profiles sharing media share storage with their parent
                         mVold.onUserAdded(userId, userSerialNumber,
                                 userInfo.profileGroupId /* sharesStorageWithUserId */);
                     } else {
@@ -1189,7 +1189,8 @@ class StorageManagerService extends IStorageManager.Stub
 
                 // Tell vold about all existing and started users
                 for (UserInfo user : users) {
-                    if (user.isCloneProfile()) {
+                    if (mContext.getSystemService(UserManager.class)
+                            .getUserProperties(user.getUserHandle()).isMediaSharedWithParent()) {
                         mVold.onUserAdded(user.id, user.serialNumber, user.profileGroupId);
                     } else {
                         mVold.onUserAdded(user.id, user.serialNumber, -1);

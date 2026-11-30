@@ -62,7 +62,6 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.PathPermission;
 import android.content.pm.ProviderInfo;
-import android.content.pm.UserInfo;
 import android.content.pm.UserProperties;
 import android.database.ContentObserver;
 import android.net.Uri;
@@ -1143,9 +1142,9 @@ public class ContentProviderHelper {
 
     private static @UserIdInt int resolveParentUserIdForCloneProfile(@UserIdInt int userId) {
         final UserManagerInternal umInternal = LocalServices.getService(UserManagerInternal.class);
-        final UserInfo userInfo = umInternal.getUserInfo(userId);
+        final UserProperties props = umInternal.getUserProperties(userId);
 
-        if (userInfo == null || !userInfo.isCloneProfile()) {
+        if (props == null || !props.isMediaSharedWithParent()) {
             return userId;
         }
 
@@ -1166,9 +1165,9 @@ public class ContentProviderHelper {
 
         if (isAuthorityRedirectedForCloneProfileCached(authority)) {
             UserManagerInternal umInternal = LocalServices.getService(UserManagerInternal.class);
-            UserInfo userInfo = umInternal.getUserInfo(userId);
+            UserProperties props = umInternal.getUserProperties(userId);
 
-            if (userInfo != null && userInfo.isCloneProfile()) {
+            if (props != null && props.isMediaSharedWithParent()) {
                 userId = umInternal.getProfileParentId(userId);
                 checkUser = false;
             }

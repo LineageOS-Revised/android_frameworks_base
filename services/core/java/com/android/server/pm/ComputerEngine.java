@@ -102,6 +102,7 @@ import android.content.pm.SigningDetails;
 import android.content.pm.SigningInfo;
 import android.content.pm.UserInfo;
 import android.content.pm.UserPackage;
+import android.content.pm.UserProperties;
 import android.content.pm.VersionedPackage;
 import android.os.Binder;
 import android.os.Build;
@@ -4896,9 +4897,10 @@ public class ComputerEngine implements Computer {
             if (isAuthorityRedirectedForCloneProfile(authorityWithoutUserId)) {
                 final UserManagerInternal umInternal = mInjector.getUserManagerInternal();
 
-                UserInfo userInfo = umInternal.getUserInfo(UserHandle.getUserId(callingUid));
-                if (userInfo != null && userInfo.isCloneProfile()
-                        && userInfo.profileGroupId == userId) {
+                final int callingUserId = UserHandle.getUserId(callingUid);
+                UserProperties props = umInternal.getUserProperties(callingUserId);
+                if (props != null && props.isMediaSharedWithParent()
+                        && umInternal.getProfileParentId(callingUserId) == userId) {
                     enforceCrossUser = false;
                 }
             }
