@@ -85,4 +85,7 @@
     <!-- StatusBar burn-in protection -->
     <dimen name="horizontal_max_shift">4dp</dimen>
     <dimen name="vertical_max_shift">4dp</dimen>
+
+    <!-- Extra start padding for the shade header clock, keeps it clear of rounded corners -->
+    <dimen name="shade_header_clock_padding_start">0dp</dimen>
 </resources>

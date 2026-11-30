@@ -683,7 +683,8 @@ constructor(
 
     private fun updateQQSPaddings() {
         val clockPaddingStart =
-            resources.getDimensionPixelSize(R.dimen.status_bar_left_clock_starting_padding)
+            resources.getDimensionPixelSize(R.dimen.status_bar_left_clock_starting_padding) +
+                resources.getDimensionPixelSize(R.dimen.shade_header_clock_padding_start)
         val clockPaddingEnd =
             resources.getDimensionPixelSize(R.dimen.status_bar_left_clock_end_padding)
         clock.setPaddingRelative(
