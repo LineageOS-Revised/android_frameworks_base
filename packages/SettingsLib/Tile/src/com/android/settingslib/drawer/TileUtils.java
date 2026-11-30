@@ -26,6 +26,7 @@ import android.content.pm.ComponentInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ProviderInfo;
 import android.content.pm.ResolveInfo;
+import android.content.pm.UserProperties;
 import android.graphics.drawable.Icon;
 import android.net.Uri;
 import android.os.Build;
@@ -283,6 +284,12 @@ public class TileUtils {
         final UserManager userManager = (UserManager) context.getSystemService(
                 Context.USER_SERVICE);
         for (UserHandle user : userManager.getUserProfiles()) {
+            // Clone and sandbox profiles are shown with their parent, skip their tiles
+            if (user.getIdentifier() != ActivityManager.getCurrentUser()
+                    && userManager.getUserProperties(user).getShowInSettings()
+                            != UserProperties.SHOW_IN_SETTINGS_SEPARATE) {
+                continue;
+            }
             // TODO: Needs much optimization, too many PM queries going on here.
             if (user.getIdentifier() == ActivityManager.getCurrentUser()) {
                 // Only add Settings for this user.
