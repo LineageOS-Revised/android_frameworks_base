@@ -39,7 +39,6 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -316,12 +315,6 @@ fun StatusBarRoot(
                         )
 
                         setContent {
-                            val activeChips = statusBarViewModel.dynamicIslandChips
-                            LaunchedEffect(activeChips.isEmpty()) {
-                                if (activeChips.isEmpty()) {
-                                    phoneStatusBarView.setDynamicIslandActive(false, 0)
-                                }
-                            }
                             StatusBarDynamicIslandContainer(
                                 chips = statusBarViewModel.dynamicIslandChips,
                                 onIslandWidthChanged = phoneStatusBarView::setDynamicIslandWidth,

@@ -135,7 +135,7 @@ public class SystemMonitorTile extends QSTileImpl<BooleanState> {
         }
         state.icon = mIcon;
         state.label = mContext.getString(R.string.quick_settings_system_monitor_label);
-        state.hasLongClickEffect = false;
+        state.handlesLongClick = false;
         state.state = !available ? Tile.STATE_UNAVAILABLE
                 : state.value ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE;
         state.contentDescription = state.label;

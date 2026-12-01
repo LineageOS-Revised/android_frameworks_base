@@ -70,6 +70,8 @@ constructor(
                                 override fun onFlashlightAvailabilityChanged(available: Boolean) {
                                     trySend(readFlashlightState())
                                 }
+
+                                override fun onFlashlightStrengthChanged(level: Int) {}
                             }
 
                         flashlightController.addCallback(callback)
