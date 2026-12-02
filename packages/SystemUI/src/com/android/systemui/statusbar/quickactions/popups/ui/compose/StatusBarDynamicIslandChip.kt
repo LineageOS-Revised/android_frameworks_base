@@ -17,6 +17,7 @@
 package com.android.systemui.statusbar.quickactions.popups.ui.compose
 
 import android.view.DisplayCutout
+import android.view.View
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -39,6 +40,7 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -463,6 +465,18 @@ fun rememberDynamicIslandCutoutSpec(): DynamicIslandCutoutSpec {
         view.rootWindowInsets?.displayCutout
             ?: (view.display ?: runCatching { view.context.display }.getOrNull())?.cutout
     val topCutout = displayCutout?.topBoundingRectOrNull()
+    // The island is centered in its parent, which the status bar insets asymmetrically (the
+    // privacy dot reserves extra room on the end side), so measure from the parent's center.
+    val parent = view.parent as? View
+    var parentCenterX by remember(parent) { mutableStateOf(parent.centerXInWindow()) }
+    DisposableEffect(parent) {
+        val listener =
+            View.OnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+                parentCenterX = v.centerXInWindow()
+            }
+        parent?.addOnLayoutChangeListener(listener)
+        onDispose { parent?.removeOnLayoutChangeListener(listener) }
+    }
     val rootWidthPx =
         when {
             view.rootView.width > 0 -> view.rootView.width
@@ -484,7 +498,8 @@ fun rememberDynamicIslandCutoutSpec(): DynamicIslandCutoutSpec {
                         DynamicIslandEmbeddedGapMinWidth,
                         DynamicIslandEmbeddedGapMaxWidth,
                     )
-            val horizontalOffsetDp = (topCutout.exactCenterX() - (rootWidthPx / 2f)).toDp()
+            val horizontalOffsetDp =
+                (topCutout.exactCenterX() - (parentCenterX ?: (rootWidthPx / 2f))).toDp()
             DynamicIslandCutoutSpec(
                 embeddedGapWidth = embeddedGapWidthDp,
                 horizontalOffset = horizontalOffsetDp,
@@ -492,6 +507,13 @@ fun rememberDynamicIslandCutoutSpec(): DynamicIslandCutoutSpec {
             )
         }
     }
+}
+
+private fun View?.centerXInWindow(): Float? {
+    if (this == null || width == 0) return null
+    val location = IntArray(2)
+    getLocationInWindow(location)
+    return location[0] + width / 2f
 }
 
 private fun DisplayCutout.topBoundingRectOrNull() =
