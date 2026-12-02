@@ -41,6 +41,7 @@ import dagger.Lazy
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -195,7 +196,7 @@ constructor(
         }
     }
 
-    val useBackgroundProtection: StateFlow<Boolean> = isUdfpsSupported
+    val useBackgroundProtection: StateFlow<Boolean> = MutableStateFlow(false)
     val burnInOffsets: Flow<BurnInOffsets> =
         deviceEntryUdfpsInteractor.isUdfpsEnrolledAndEnabled
             .flatMapLatest { udfpsEnrolled ->
