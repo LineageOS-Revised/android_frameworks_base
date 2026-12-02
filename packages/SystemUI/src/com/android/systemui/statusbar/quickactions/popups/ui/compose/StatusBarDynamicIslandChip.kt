@@ -314,8 +314,8 @@ fun StatusBarDynamicIslandChip(
 }
 
 /**
- * Splits [text] into a part shown left of the camera and a part shown right of it, so both sides
- * of the island end up about equally wide. Prefers splitting at " · ", else at a space.
+ * Splits [text] at a " · " into a part shown left of the camera and a part shown right of it, so
+ * both sides of the island end up about equally wide. Text without one stays whole on the right.
  */
 private fun splitAroundCutout(
     text: String,
@@ -324,7 +324,8 @@ private fun splitAroundCutout(
     spacingPx: Int,
     measure: (String) -> Int,
 ): Pair<String?, String?> {
-    val separator = if (text.contains(DotSeparator)) DotSeparator else " "
+    if (!text.contains(DotSeparator)) return null to text
+    val separator = DotSeparator
     val candidates = mutableListOf<Pair<String?, String?>>(null to text, text to null)
     var index = text.indexOf(separator)
     while (index >= 0) {
