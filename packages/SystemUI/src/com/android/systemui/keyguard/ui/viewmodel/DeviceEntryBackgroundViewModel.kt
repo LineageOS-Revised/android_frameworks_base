@@ -19,8 +19,6 @@ package com.android.systemui.keyguard.ui.viewmodel
 
 import android.content.Context
 import com.android.settingslib.Utils
-import com.android.systemui.Flags.enableLockscreenBlur
-import com.android.systemui.common.shared.colors.SurfaceEffectColors
 import com.android.systemui.common.ui.domain.interactor.ConfigurationInteractor
 import com.android.systemui.dagger.SysUISingleton
 import com.android.systemui.keyguard.domain.interactor.KeyguardTransitionInteractor
@@ -79,36 +77,21 @@ constructor(
     val color: Flow<Int> =
         deviceEntryIconViewModel.useBackgroundProtection.flatMapLatest { useBackground ->
             if (useBackground) {
-                if (!enableLockscreenBlur()) {
-                    configurationInteractor.onAnyConfigurationChange
-                        .map {
-                            Utils.getColorAttrDefaultColor(
-                                context,
-                                com.android.internal.R.attr.colorSurface,
-                            )
-                        }
-                        .onStart {
-                            emit(
-                                Utils.getColorAttrDefaultColor(
-                                    context,
-                                    com.android.internal.R.attr.colorSurface,
-                                )
-                            )
-                        }
-                } else {
-                    configurationInteractor.onAnyConfigurationChange.combine(
-                        windowRootViewBlurInteractor.isBlurCurrentlySupported
-                    ) { config, isSupported ->
-                        if (isSupported) {
-                            SurfaceEffectColors.surfaceEffect1(context)
-                        } else {
-                            Utils.getColorAttrDefaultColor(
-                                context,
-                                com.android.internal.R.attr.colorSurface,
-                            )
-                        }
+                configurationInteractor.onAnyConfigurationChange
+                    .map {
+                        Utils.getColorAttrDefaultColor(
+                            context,
+                            com.android.internal.R.attr.colorSurface,
+                        )
                     }
-                }
+                    .onStart {
+                        emit(
+                            Utils.getColorAttrDefaultColor(
+                                context,
+                                com.android.internal.R.attr.colorSurface,
+                            )
+                        )
+                    }
             } else {
                 flowOf(0)
             }
